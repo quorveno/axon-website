@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AXON — Neural Command OS · Local-First AI Assistant for Windows</title>
+<meta name="description" content="AXON is a local-first AI assistant that lives on your PC: instant voice, full computer & browser control, multi-agent automation, memory and a living 3D neural core driven by your real hardware." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #03040a;
+    --bg2: #070918;
+    --panel: rgba(16, 18, 38, 0.72);
+    --line: rgba(135, 59, 255, 0.28);
+    --accent: #873BFF;
+    --accent-2: #6ec6ff;
+    --violet: #b26bff;
+    --text: #e8ecff;
+    --muted: #8a93b2;
+    --good: #3ddc97;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', 'Segoe UI', system-ui, Arial, sans-serif;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(135,59,255,0.16), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 110%, rgba(110,198,255,0.08), transparent 60%);
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1180px, 92vw); margin: 0 auto; }
+  .display { font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    display: flex; align-items: center; gap: 28px;
+    padding: 14px min(4vw, 40px);
+    background: rgba(3,4,10,0.55); backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent; transition: border-color .3s, background .3s;
+  }
+  nav.scrolled { border-bottom-color: var(--line); background: rgba(3,4,10,0.85); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: .22em; font-size: 18px; }
+  .brand .ico { width: 26px; height: 26px; color: var(--violet); filter: drop-shadow(0 0 8px rgba(135,59,255,.8)); }
+  .brand em { font-style: normal; color: var(--accent-2); font-size: 11px; letter-spacing: .3em; }
+  .nav-links { margin-left: auto; display: flex; gap: 26px; font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  .nav-links a:hover { color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 26px; border-radius: 10px; font-weight: 700; font-size: 15px;
+    border: 1px solid rgba(178,107,255,0.55); color: #fff;
+    background: linear-gradient(135deg, rgba(135,59,255,0.85), rgba(80,40,220,0.85));
+    box-shadow: 0 8px 32px rgba(135,59,255,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(135,59,255,0.55), inset 0 1px 0 rgba(255,255,255,0.3); }
+  .btn.ghost { background: rgba(110,198,255,0.08); border-color: rgba(110,198,255,0.4); box-shadow: none; }
+  .btn.small { padding: 9px 18px; font-size: 13px; }
+  @media (max-width: 760px) { .nav-links a:not(.btn) { display: none; } }
+
+  /* ---------- hero ---------- */
+  header.hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 130px 20px 80px; overflow: hidden; }
+  #rainCanvas, #cubeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #rainCanvas { opacity: .5; }
+  .hero-fade { position: absolute; inset: auto 0 0 0; height: 180px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+  .hero-inner { position: relative; z-index: 2; max-width: 880px; }
+  .badge {
+    display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 11px; letter-spacing: .24em;
+    color: var(--accent-2); border: 1px solid rgba(110,198,255,0.4); background: rgba(8,10,26,0.6);
+  }
+  h1.logo {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(64px, 13vw, 148px); letter-spacing: .3em; margin-left: .3em;
+    line-height: 1; margin-top: 22px;
+    background: linear-gradient(120deg, #fff 10%, var(--violet) 45%, var(--accent-2) 75%, #fff 105%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 26px rgba(135,59,255,0.45));
+  }
+  .rotator { margin-top: 14px; font-size: clamp(17px, 2.6vw, 24px); color: var(--muted); min-height: 34px; }
+  .rotator b { color: #fff; font-weight: 600; transition: opacity .35s ease; }
+  .rotator b.out { opacity: 0; }
+  .hero-sub { margin: 16px auto 0; max-width: 640px; color: var(--muted); font-size: 16px; line-height: 1.65; }
+  .hero-ctas { margin-top: 34px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .hero-stats { margin-top: 44px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hstat {
+    padding: 10px 18px; border-radius: 10px; background: rgba(8,10,26,0.55); border: 1px solid rgba(135,59,255,0.22);
+    font-size: 12px; letter-spacing: .14em; color: #c6cdea;
+  }
+  .hstat b { color: #fff; }
+  .scroll-hint { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 10px; letter-spacing: .3em; animation: bob 2.2s ease-in-out infinite; z-index: 2; }
+  @keyframes bob { 0%,100% { transform: translate(-50%,0); opacity: .5; } 50% { transform: translate(-50%,8px); opacity: 1; } }
+
+  /* ---------- marquee ---------- */
+  .marquee { border-block: 1px solid var(--line); background: rgba(10,12,28,0.6); overflow: hidden; padding: 13px 0; }
+  .marquee-track { display: flex; gap: 44px; width: max-content; animation: scrollX 30s linear infinite; font-family: 'Orbitron', sans-serif; font-size: 12px; letter-spacing: .3em; color: var(--violet); white-space: nowrap; }
+  @keyframes scrollX { to { transform: translateX(-50%); } }
+
+  /* ---------- sections ---------- */
+  section { padding: 96px 0; }
+  .sec-tag { font-size: 11px; letter-spacing: .34em; color: var(--accent-2); text-align: center; }
+  h2.title { font-family: 'Orbitron', sans-serif; font-size: clamp(30px, 5vw, 46px); text-align: center; margin-top: 12px; letter-spacing: .06em; }
+  .sec-sub { text-align: center; color: var(--muted); max-width: 620px; margin: 14px auto 0; line-height: 1.65; font-size: 15.5px; }
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .rv.in { opacity: 1; transform: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 52px; }
+  .card {
+    background: var(--panel); border: 1px solid rgba(135,59,255,0.22); border-radius: 16px; padding: 26px 24px;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover { transform: translateY(-5px); border-color: rgba(178,107,255,0.55); box-shadow: 0 18px 44px rgba(135,59,255,0.18); }
+  .card .ic {
+    width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px;
+    background: linear-gradient(135deg, rgba(135,59,255,0.22), rgba(110,198,255,0.12));
+    border: 1px solid rgba(178,107,255,0.35); color: var(--violet);
+  }
+  .card .ic svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 9px; }
+  .card p { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+  /* ---------- showcase ---------- */
+  .showcase { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: center; margin-top: 54px; }
+  @media (max-width: 920px) { .showcase { grid-template-columns: 1fr; } }
+  .frame { border: 1px solid rgba(135,59,255,0.4); border-radius: 16px; overflow: hidden; background: #05060f; box-shadow: 0 30px 90px rgba(135,59,255,0.22); }
+  .frame-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(135,59,255,0.25); font-size: 11px; color: var(--muted); letter-spacing: .14em; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .frame img { width: 100%; display: block; }
+  .show-points { display: flex; flex-direction: column; gap: 16px; }
+  .show-points li { list-style: none; display: flex; gap: 12px; color: var(--muted); line-height: 1.6; font-size: 15px; }
+  .show-points b { color: #fff; }
+  .tick { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-top: 2px; color: #04140b; background: var(--good); font-size: 12px; font-weight: 900; }
+
+  /* ---------- steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 52px; }
+  .step { position: relative; background: var(--panel); border: 1px solid rgba(135,59,255,0.22); border-radius: 16px; padding: 30px 24px; }
+  .step .num { font-family: 'Orbitron', sans-serif; font-size: 44px; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(178,107,255,0.7); }
+  .step h3 { margin: 14px 0 9px; font-size: 17px; }
+  .step p { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+  /* ---------- download ---------- */
+  .dl-panel {
+    margin-top: 52px; border-radius: 22px; padding: 48px 34px; text-align: center; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 70% 120% at 50% 0%, rgba(135,59,255,0.20), rgba(8,10,26,0.85) 70%);
+    border: 1px solid rgba(178,107,255,0.4);
+  }
+  .dl-panel .os-ico { width: 54px; height: 54px; margin: 0 auto 18px; color: var(--accent-2); }
+  .dl-meta { color: var(--muted); font-size: 13px; letter-spacing: .1em; margin-top: 14px; }
+  .reqs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .req { font-size: 12px; color: #c6cdea; border: 1px solid rgba(110,198,255,0.3); border-radius: 999px; padding: 7px 14px; background: rgba(8,10,26,0.5); }
+  .small-print { margin-top: 20px; font-size: 12px; color: var(--muted); }
+
+  footer { border-top: 1px solid rgba(135,59,255,0.2); padding: 34px 0 44px; color: var(--muted); font-size: 12.5px; }
+  .foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .foot .brand { font-size: 14px; }
+  .footright { margin-left: auto; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="brand" href="#top">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/></svg>
+    AXON <em>// OS</em>
+  </a>
+  <div class="nav-links">
+    <a href="#features">FEATURES</a>
+    <a href="#showcase">SHOWCASE</a>
+    <a href="#how">HOW IT WORKS</a>
+    <a class="btn small" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="rainCanvas" aria-hidden="true"></canvas>
+  <canvas id="cubeCanvas" aria-hidden="true"></canvas>
+  <div class="hero-fade"></div>
+  <div class="hero-inner">
+    <span class="badge">LOCAL-FIRST AI ASSISTANT · WINDOWS</span>
+    <h1 class="logo">AXON</h1>
+    <div class="rotator">It <b id="rotWord">controls your PC.</b></div>
+    <p class="hero-sub">A neural command system that lives on your computer — instant voice, full desktop &amp; browser control, multi-agent automation, persistent tasks and a living 3D core driven by your real hardware. Your data stays on your machine.</p>
+    <div class="hero-ctas">
+      <a class="btn" href="https://github.com/quorveno/axon-website/releases/download/v0.1.0/AXON-Setup.exe" download>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+        Download for Windows
+      </a>
+      <a class="btn ghost" href="#features">Explore features</a>
+    </div>
+    <div class="hero-stats">
+      <span class="hstat"><b>Voice-first</b> · Live mode</span>
+      <span class="hstat"><b>Local models</b> · works offline</span>
+      <span class="hstat"><b>Multi-agent</b> · verified execution</span>
+      <span class="hstat"><b>Real-time 3D</b> · hardware-bound</span>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL ▼</div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-tag rv">CAPABILITIES</div>
+    <h2 class="title rv">One core. Every superpower.</h2>
+    <p class="sec-sub rv">AXON is not a chatbot in a window — it's an operating layer for your PC that sees, listens, plans, executes and learns.</p>
+    <div class="grid">
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h16M8 22h8"/></svg></div>
+        <h3>Instant Voice</h3>
+        <p>Sentence-level streaming speech synthesis with prefetch — replies start talking almost immediately. Go hands-free with Live Mode and a wake word, plus local speech recognition fallback.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Command Your PC</h3>
+        <p>Open apps, manage files, control media, send WhatsApp &amp; Instagram messages, schedule future actions — by voice, in your own words.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></div>
+        <h3>Real Browser Control</h3>
+        <p>AXON drives a real Chrome instance over CDP — tabs, navigation, clicks, forms, uploads, downloads and screenshots, in its own persistent profile that never touches yours.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 15.2c2.3.3 3.9 1.9 4.4 4.3"/></svg></div>
+        <h3>Multi-Agent Engine</h3>
+        <p>Specialized agents — research, developer, browser, system, testing — plan as a DAG, run with resource limits, verify their own output and get reassigned when experience says so.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+        <h3>Tasks That Survive</h3>
+        <p>Every plan is journaled to disk step by step. Kill the process mid-task — AXON resumes exactly where it left off with “Continue task”.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a4 4 0 0 0-4 4v2a3 3 0 0 0 0 6v2a4 4 0 0 0 8 0v-2a3 3 0 0 0 0-6V7a4 4 0 0 0-4-4z"/><path d="M12 7v10"/></svg></div>
+        <h3>Experience Learning</h3>
+        <p>AXON harvests verified outcomes from finished tasks and lets them steer future planner, agent, tool and model choices — with the reasoning logged.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg></div>
+        <h3>Life Watch</h3>
+        <p>Proactive monitoring without being asked: Defender threats, disk &amp; RAM health alerts to your desktop — plus a 7-day routine learner that reminds you when a habit breaks.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.7l8.5 4.6v9.4L12 21.3l-8.5-4.6V7.3L12 2.7z"/><path d="M12 12l8.5-4.7M12 12L3.5 7.3M12 12v9.3"/></svg></div>
+        <h3>Living 3D Neural Core</h3>
+        <p>A particle-matrix cube of thousands of spheres, bound to your real CPU / GPU / VRAM and to AXON's live AI state — thinking, listening, speaking, executing — at 60 FPS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="showcase" style="background: rgba(8,10,26,0.45); border-block: 1px solid rgba(135,59,255,0.18);">
+  <div class="wrap">
+    <div class="sec-tag rv">SHOWCASE</div>
+    <h2 class="title rv">Alive on the machine it runs on</h2>
+    <p class="sec-sub rv">Real screenshot — the 3D core, hardware telemetry, voice metrics and task center, all live in one window.</p>
+    <div class="showcase">
+      <div class="frame rv">
+        <div class="frame-bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:8px">AXON // NEURAL COMMAND OS</span></div>
+        <img src="assets/axon-ui.jpg" alt="AXON running on Windows: 3D neural core with live GPU, VRAM and CPU telemetry" loading="lazy" />
+      </div>
+      <ul class="show-points rv">
+        <li><span class="tick">✓</span><span><b>Hardware-bound visualization</b> — the cube reacts to real CPU waves, GPU glow and VRAM fill from your machine (N/A shown honestly when unavailable).</span></li>
+        <li><span class="tick">✓</span><span><b>State-aware core</b> — idle calm, thinking pulses, listening sound-waves from your mic level, executing light bands, success waves.</span></li>
+        <li><span class="tick">✓</span><span><b>Cinematic boot sequence</b> — a short launch presentation with a real readiness check, then straight into the interface.</span></li>
+        <li><span class="tick">✓</span><span><b>Always-on in the tray</b> — close the window and AXON keeps listening, scheduling and watching your system.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-tag rv">GETTING STARTED</div>
+    <h2 class="title rv">Running in three steps</h2>
+    <div class="steps">
+      <div class="step rv">
+        <div class="num">01</div>
+        <h3>Install</h3>
+        <p>One Windows setup file. No account, no telemetry, nothing phoning home — AXON runs entirely on your machine.</p>
+      </div>
+      <div class="step rv">
+        <div class="num">02</div>
+        <h3>Pick a brain</h3>
+        <p>Use Ollama for fully offline local models, or plug in your own cloud API key for frontier models. Keys stay encrypted on your PC.</p>
+      </div>
+      <div class="step rv">
+        <div class="num">03</div>
+        <h3>Just talk</h3>
+        <p>Type it or say it. Turn on Live Mode and talk hands-free with the wake word “Axon” — it listens, thinks, speaks and acts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download" style="padding-top: 20px;">
+  <div class="wrap">
+    <div class="sec-tag rv">DOWNLOAD</div>
+    <h2 class="title rv">Get AXON for Windows</h2>
+    <div class="dl-panel rv">
+      <svg class="os-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l8-1.1v7.1H3V5.5zm0 13l8 1.1v-7.1H3v6zm10-14.1l8-1.2v8.3h-8V4.4zm0 8.1h8v8.3l-8-1.2v-7.1z"/></svg>
+      <div>
+        <a class="btn" href="https://github.com/quorveno/axon-website/releases/download/v0.1.0/AXON-Setup.exe" download>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+          Download AXON Setup
+        </a>
+      </div>
+      <div class="dl-meta">Version 0.1.0 · 116 MB · Windows 10/11 (64-bit)</div>
+      <div class="reqs">
+        <span class="req">Windows 10/11 · 64-bit</span>
+        <span class="req">8 GB RAM recommended</span>
+        <span class="req">Microphone optional (voice)</span>
+        <span class="req">Internet only for cloud models — works offline with Ollama</span>
+      </div>
+      <p class="small-print">Local-first by design: your files, memory, tasks and API keys never leave this PC unless you ask a cloud model to help.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand">
+      <svg class="ico" style="width:20px;height:20px;color:var(--violet)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/></svg>
+      AXON <em>// OS</em>
+    </span>
+    <span>Neural Command OS — a local-first AI assistant for your computer.</span>
+    <span class="footright">Built with Electron · Vanilla JS · WebGL — © <span id="year">2026</span> AXON</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // nav shadow on scroll
+  var nav = document.getElementById('nav');
+  addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 24); }, { passive: true });
+
+  // marquee content (duplicated for seamless loop)
+  var words = ['INSTANT VOICE', 'COMPUTER CONTROL', 'BROWSER AUTOMATION', 'MULTI-AGENT PLANNING', 'TASK JOURNAL', 'EXPERIENCE LEARNING', 'SCHEDULED ACTIONS', 'LIFE WATCH', 'ROUTINE LEARNING', '3D NEURAL CORE'];
+  var track = document.getElementById('marqueeTrack');
+  var html = words.map(function (w) { return '<span>' + w + ' ✦</span>'; }).join('');
+  track.innerHTML = html + html;
+
+  // rotating hero word
+  var rotWords = ['controls your PC.', 'talks & listens.', 'plans complex tasks.', 'learns your routine.', 'watches your system.'];
+  var rotEl = document.getElementById('rotWord');
+  var ri = 0;
+  setInterval(function () {
+    rotEl.classList.add('out');
+    setTimeout(function () {
+      ri = (ri + 1) % rotWords.length;
+      rotEl.textContent = rotWords[ri];
+      rotEl.classList.remove('out');
+    }, 360);
+  }, 2600);
+
+  // reveal on scroll
+  var io = new IntersectionObserver(function (en) {
+    en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+
+  // ---------- hero canvases: binary rain + particle cube ----------
+  var rainC = document.getElementById('rainCanvas');
+  var cubeC = document.getElementById('cubeCanvas');
+  var rctx = rainC.getContext('2d');
+  var cctx = cubeC.getContext('2d');
+  var W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  var cols = [], tiltX = 0.52, tiltTX = 0.52, spin = 0.6, mouseX = 0.5, mouseY = 0.5;
+  var N = 13, E = 1.9, pts = [];
+  for (var ix = 0; ix < N; ix++) for (var iy = 0; iy < N; iy++) for (var iz = 0; iz < N; iz++) {
+    pts.push([-E / 2 + (ix / (N - 1)) * E, -E / 2 + (iy / (N - 1)) * E, -E / 2 + (iz / (N - 1)) * E]);
+  }
+  function resize() {
+    var r = cubeC.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height;
+    [rainC, cubeC].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var ncol = Math.floor(W / 24);
+    cols = [];
+    for (var i = 0; i < ncol; i++) cols.push({ x: i * 24 + 6, y: Math.random() * H, s: 0.4 + Math.random() * 1.1 });
+  }
+  resize();
+  addEventListener('resize', resize);
+  addEventListener('mousemove', function (e) { mouseX = e.clientX / innerWidth; mouseY = e.clientY / innerHeight; }, { passive: true });
+
+  var heroVisible = true;
+  new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }, { threshold: 0.02 }).observe(cubeC);
+
+  var t = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!heroVisible || document.hidden) return;
+    t += 0.016;
+    spin += 0.0038;
+    tiltTX = 0.52 + (mouseY - 0.5) * 0.5 + Math.sin(t * 0.3) * 0.06;
+    tiltX += (tiltTX - tiltX) * 0.04;
+    var spinEff = spin + (mouseX - 0.5) * 0.6;
+
+    // binary rain (trails via translucent fill)
+    rctx.fillStyle = 'rgba(3,4,10,0.16)';
+    rctx.fillRect(0, 0, W, H);
+    rctx.font = '13px monospace';
+    for (var i = 0; i < cols.length; i++) {
+      var c = cols[i];
+      c.y += c.s * 1.6;
+      if (c.y > H + 20) { c.y = -20; c.x = Math.random() * W; }
+      rctx.fillStyle = 'rgba(110,198,255,0.20)';
+      rctx.fillText(Math.random() > 0.5 ? '1' : '0', c.x, c.y);
+    }
+
+    // particle cube
+    cctx.clearRect(0, 0, W, H);
+    var cx = W / 2, cy = H / 2 + 30, scale = Math.min(W, H) * 0.42;
+    var cyR = Math.cos(spinEff), syR = Math.sin(spinEff);
+    var cxR = Math.cos(tiltX), sxR = Math.sin(tiltX);
+    var proj = [];
+    for (var j = 0; j < pts.length; j++) {
+      var p = pts[j];
+      var x1 = p[0] * cyR + p[2] * syR, z1 = -p[0] * syR + p[2] * cyR;
+      var y2 = p[1] * cxR - z1 * sxR, z2 = p[1] * sxR + z1 * cxR;
+      proj.push([x1, y2, z2, p[1]]);
+    }
+    proj.sort(function (a, b) { return a[2] - b[2]; });
+    for (var k = 0; k < proj.length; k++) {
+      var q = proj[k];
+      var persp = 1 / (1 - q[2] * 0.16);
+      var sx = cx + q[0] * scale * persp;
+      var sy = cy + q[1] * scale * persp;
+      var depthT = (q[2] + E / 2) / E;
+      var wave = 0.5 + 0.5 * Math.sin(t * 2.2 - q[2] * 4 + q[3] * 3);
+      var rr = 70 + Math.round(110 * depthT);
+      var gg = 80 + Math.round(90 * (1 - depthT));
+      var bb = 210 + Math.round(45 * wave);
+      cctx.globalAlpha = 0.25 + 0.65 * depthT;
+      cctx.fillStyle = 'rgb(' + rr + ',' + gg + ',' + bb + ')';
+      cctx.beginPath();
+      cctx.arc(sx, sy, 0.8 + depthT * 1.7, 0, Math.PI * 2);
+      cctx.fill();
+    }
+    cctx.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
