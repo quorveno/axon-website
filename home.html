@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXON Browser</title>
+<style>
+  body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(135,59,255,.20),#05060f 65%);color:#e8eaf6;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding-top:16vh;box-sizing:border-box}
+  .logo{font-size:44px;font-weight:800;letter-spacing:8px;background:linear-gradient(90deg,#b26bff,#6ec6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:4px;font-size:12px;letter-spacing:3px;color:#8b93b8}
+  form{margin-top:34px;width:min(680px,86vw);display:flex;gap:8px}
+  input{flex:1;height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(110,198,255,.35);background:rgba(10,12,30,.85);color:#fff;font-size:16px;outline:none}
+  input:focus{border-color:#6ec6ff;box-shadow:0 0 0 3px rgba(110,198,255,.18)}
+  button{height:48px;padding:0 24px;border-radius:24px;border:none;background:linear-gradient(135deg,#873bff,#6ec6ff);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .links{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .links a{padding:10px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd6f2;text-decoration:none;font-size:13px}
+  .links a:hover{background:rgba(178,107,255,.22);color:#fff}
+  .recent{margin-top:44px;width:min(760px,90vw)}
+  h3{font-size:12px;letter-spacing:2px;color:#8b93b8;margin:0 0 10px}
+  .recent a{display:block;padding:8px 12px;border-radius:8px;color:#cfd6f2;text-decoration:none;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .recent a:hover{background:rgba(255,255,255,.07);color:#fff}
+  .foot{margin-top:auto;padding:28px 0 18px;font-size:11px;letter-spacing:2px;color:#5b6284}
+</style>
+</head>
+<body>
+<div class="logo">AXON</div>
+<div class="sub">BROWSER // START</div>
+<form id="f"><input id="q" autofocus placeholder="Search the web or type a URL" autocomplete="off"><button type="submit">Search</button></form>
+<div class="links"><a href="https://www.google.com">Google</a><a href="https://www.youtube.com">YouTube</a><a href="https://github.com">GitHub</a><a href="https://quorveno.github.io/axon-website/">AXON Site</a><a href="https://mail.google.com">Gmail</a></div>
+<div class="recent" id="recent"></div>
+<div class="foot"><a href="https://quorveno.github.io/axon-website/" style="color:#8b93b8;text-decoration:none">AXON — LOCAL-FIRST AI</a></div>
+<script>
+  var q = document.getElementById('q');
+  document.getElementById('f').onsubmit = function(e) {
+    e.preventDefault();
+    var v = q.value.trim();
+    if (!v) return;
+    if (/^https?:\/\//i.test(v) || (v.indexOf('.') > -1 && v.indexOf(' ') === -1)) {
+      location.href = /^https?:\/\//i.test(v) ? v : 'https://' + v;
+    } else {
+      location.href = 'https://www.google.com/search?q=' + encodeURIComponent(v);
+    }
+  };
+  try {
+    var h = JSON.parse(localStorage.getItem('axon-mb-history') || '[]');
+    var el = document.getElementById('recent');
+    if (h.length) {
+      el.innerHTML = '<h3>RECENT</h3>' + h.slice(0, 8).map(function(u) {
+        return '<a href="' + u.replace(/"/g, '&quot;') + '">' + u.replace(/</g, '&lt;') + '</a>';
+      }).join('');
+    }
+  } catch (e) {}
+</script>
+</body>
+</html>
